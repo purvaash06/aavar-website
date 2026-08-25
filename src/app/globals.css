@@ -1,26 +1,319 @@
 @import "tailwindcss";
 
+/**
+ * AAVAR — design system.
+ *
+ * Dark mythology made wearable. The rules that hold the whole site together:
+ *
+ *   1. Void is the ground, bone is the figure, Noor is the light. Noor is an
+ *      *event*, not a colour scheme — it marks the star, a live counter, the
+ *      primary action, and nothing else. The moment gold appears twice in one
+ *      viewport it stops meaning anything.
+ *   2. No rounded corners anywhere. The mark is built from straight lines and
+ *      a circle; a 6px border-radius on a button undoes that in one stroke.
+ *   3. Uppercase + wide tracking for anything structural (nav, labels, buttons,
+ *      counters). Sentence case only for prose the customer actually reads.
+ *   4. Numbers are mono. Prices, unit counts, sizes, order tokens — anything a
+ *      customer might compare against another number lines up in a column.
+ */
+
+@theme {
+  /* ── Ground and figure ────────────────────────────────────────────────── */
+  --color-void: #08080a;
+  --color-smoke: #14141a;
+  --color-slate: #1e1e25;
+  --color-bone: #ede8de;
+  --color-ash: #7e7a6e;
+
+  /* ── Light ────────────────────────────────────────────────────────────── */
+  --color-noor: #c8a44d;
+  --color-noor-dim: #8a7134;
+
+  /* ── Karma. "You burn." Reserved for SOLD OUT and destructive states. ─── */
+  --color-ember: #9e3b22;
+
+  --color-ok: #4f7d5a;
+
+  /* Type. Loaded in layout.tsx via next/font, which sets these variables. */
+  --font-display: var(--font-archivo), "Arial Narrow", sans-serif;
+  --font-body: var(--font-inter), system-ui, sans-serif;
+  --font-mono: var(--font-mono-jet), ui-monospace, monospace;
+
+  /* Motion. Slow and weighted — nothing here should feel springy. */
+  --ease-veil: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* Consumed by the SVG mark, which lives outside Tailwind's utility layer. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --noor: var(--color-noor);
+  --ash: var(--color-ash);
+
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  * {
+    border-color: var(--color-slate);
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--color-void);
+    color: var(--color-bone);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  /* The site is one long dark surface. A bone-on-void focus ring is the only
+   * one that stays visible over imagery, panels, and the checkout form alike. */
+  :focus-visible {
+    outline: 2px solid var(--color-noor);
+    outline-offset: 3px;
+  }
+
+  ::selection {
+    background: var(--color-noor);
+    color: var(--color-void);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  /* Firefox shows a spinner on number inputs that breaks the mono alignment
+   * in the admin stock grid. */
+  input[type="number"] {
+    -moz-appearance: textfield;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button {
+    appearance: none;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  /* ── Structural type ──────────────────────────────────────────────────── */
+
+  /* Nav items, section eyebrows, field labels, button text. */
+  .label {
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .label-sm {
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  /* Display headings. clamp() rather than breakpoints so the drop title scales
+   * continuously — it is set enormous and a step change mid-scale is visible. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.02em;
+    line-height: 0.86;
+    font-size: clamp(2.75rem, 11vw, 9rem);
+  }
+
+  .display-sm {
+    font-family: var(--font-display);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: -0.015em;
+    line-height: 0.94;
+    font-size: clamp(1.75rem, 4.6vw, 3.25rem);
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-feature-settings: "tnum";
+  }
+
+  /* ── Actions ──────────────────────────────────────────────────────────── */
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6em;
+    padding: 1.05rem 2rem;
+    font-family: var(--font-mono);
+    font-size: 0.6875rem;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    line-height: 1;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition:
+      background-color 0.4s var(--ease-veil),
+      color 0.4s var(--ease-veil),
+      border-color 0.4s var(--ease-veil),
+      opacity 0.3s;
+  }
+
+  .btn:disabled {
+    opacity: 0.36;
+    cursor: not-allowed;
+  }
+
+  /* The one gold thing on the page. */
+  .btn-noor {
+    background: var(--color-noor);
+    color: var(--color-void);
+    font-weight: 600;
+  }
+
+  .btn-noor:not(:disabled):hover {
+    background: var(--color-bone);
+  }
+
+  .btn-bone {
+    background: var(--color-bone);
+    color: var(--color-void);
+    font-weight: 600;
+  }
+
+  .btn-bone:not(:disabled):hover {
+    background: var(--color-noor);
+  }
+
+  .btn-ghost {
+    border-color: var(--color-slate);
+    color: var(--color-bone);
+    background: transparent;
+  }
+
+  .btn-ghost:not(:disabled):hover {
+    border-color: var(--color-bone);
+  }
+
+  /* ── Surfaces ─────────────────────────────────────────────────────────── */
+
+  .panel {
+    background: var(--color-smoke);
+    border: 1px solid var(--color-slate);
+  }
+
+  .field {
+    width: 100%;
+    background: var(--color-void);
+    border: 1px solid var(--color-slate);
+    padding: 0.9rem 1rem;
+    color: var(--color-bone);
+    font-family: var(--font-body);
+    font-size: 0.9375rem;
+    transition: border-color 0.3s var(--ease-veil);
+  }
+
+  .field::placeholder {
+    color: color-mix(in srgb, var(--color-ash) 65%, transparent);
+  }
+
+  .field:focus {
+    border-color: var(--color-noor);
+    outline: none;
+  }
+
+  .field[aria-invalid="true"] {
+    border-color: var(--color-ember);
+  }
+
+  /* ── Page rhythm ──────────────────────────────────────────────────────── */
+
+  .shell {
+    width: 100%;
+    max-width: 88rem;
+    margin-inline: auto;
+    padding-inline: clamp(1.15rem, 4vw, 3.5rem);
+  }
+
+  .section {
+    padding-block: clamp(4.5rem, 11vw, 9rem);
+  }
+
+  /**
+   * The veil.
+   *
+   * A faint concentric ring texture, echoing the circle in the mark. Sits
+   * behind hero and section breaks at very low opacity — present enough to keep
+   * a flat black page from reading as an unstyled document, quiet enough that
+   * it never competes with product imagery.
+   */
+  .veil {
+    background-image: radial-gradient(
+      circle at 50% 45%,
+      transparent 0 28%,
+      color-mix(in srgb, var(--color-noor) 8%, transparent) 28.4% 28.7%,
+      transparent 29% 44%,
+      color-mix(in srgb, var(--color-noor) 5%, transparent) 44.4% 44.6%,
+      transparent 45%
+    );
+  }
+}
+
+@layer utilities {
+  /* Reveal-on-scroll. The IntersectionObserver in Reveal.tsx flips
+   * data-shown; this is the whole animation. Kept in CSS so the initial
+   * hidden state paints on the server and there is no flash of shifted
+   * content before hydration. */
+  [data-reveal] {
+    opacity: 0;
+    transform: translateY(18px);
+    transition:
+      opacity 0.9s var(--ease-veil),
+      transform 0.9s var(--ease-veil);
+  }
+
+  [data-reveal][data-shown="true"] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal] {
+      opacity: 1;
+      transform: none;
+      transition: none;
+    }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+
+  .hide-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
 }
